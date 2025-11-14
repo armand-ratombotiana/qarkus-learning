@@ -1,0 +1,22 @@
+# JVM Dockerfile for Quarkus Application
+# Build: docker build -f src/main/docker/Dockerfile.jvm -t cloud-native-app:jvm .
+# Run: docker run -i --rm -p 8080:8080 cloud-native-app:jvm
+
+FROM registry.access.redhat.com/ubi8/openjdk-17:latest
+
+ENV LANG='en_US.UTF-8' LANGUAGE='en_US:en'
+
+# Copy application files
+COPY --chown=185 target/quarkus-app/lib/ /deployments/lib/
+COPY --chown=185 target/quarkus-app/*.jar /deployments/
+COPY --chown=185 target/quarkus-app/app/ /deployments/app/
+COPY --chown=185 target/quarkus-app/quarkus/ /deployments/quarkus/
+
+# Expose port
+EXPOSE 8080
+
+# Run as non-root user
+USER 185
+
+# Start application
+ENTRYPOINT [ "java", "-jar", "/deployments/quarkus-run.jar" ]

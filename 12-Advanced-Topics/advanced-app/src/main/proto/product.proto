@@ -1,0 +1,94 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.learning.grpc";
+option java_outer_classname = "ProductProto";
+
+package product;
+
+// Product service definition
+service ProductService {
+  // Get a single product by ID
+  rpc GetProduct (ProductRequest) returns (ProductResponse) {}
+
+  // Get all products
+  rpc ListProducts (EmptyRequest) returns (ProductListResponse) {}
+
+  // Create a new product
+  rpc CreateProduct (CreateProductRequest) returns (ProductResponse) {}
+
+  // Update an existing product
+  rpc UpdateProduct (UpdateProductRequest) returns (ProductResponse) {}
+
+  // Delete a product
+  rpc DeleteProduct (ProductRequest) returns (DeleteProductResponse) {}
+
+  // Search products
+  rpc SearchProducts (SearchRequest) returns (ProductListResponse) {}
+
+  // Stream products (server streaming)
+  rpc StreamProducts (EmptyRequest) returns (stream ProductResponse) {}
+}
+
+// Empty request message
+message EmptyRequest {}
+
+// Product request with ID
+message ProductRequest {
+  int64 id = 1;
+}
+
+// Product response
+message ProductResponse {
+  int64 id = 1;
+  string name = 2;
+  string description = 3;
+  double price = 4;
+  int32 quantity = 5;
+  string category = 6;
+  bool available = 7;
+  int64 created_at = 8;
+  int64 updated_at = 9;
+}
+
+// Create product request
+message CreateProductRequest {
+  string name = 1;
+  string description = 2;
+  double price = 3;
+  int32 quantity = 4;
+  string category = 5;
+}
+
+// Update product request
+message UpdateProductRequest {
+  int64 id = 1;
+  string name = 2;
+  string description = 3;
+  double price = 4;
+  int32 quantity = 5;
+  string category = 6;
+  bool available = 7;
+}
+
+// Delete product response
+message DeleteProductResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// Product list response
+message ProductListResponse {
+  repeated ProductResponse products = 1;
+  int32 total = 2;
+}
+
+// Search request
+message SearchRequest {
+  string query = 1;
+  string category = 2;
+  double min_price = 3;
+  double max_price = 4;
+  int32 limit = 5;
+  int32 offset = 6;
+}

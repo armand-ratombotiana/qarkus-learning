@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloud-native-app-config
+  namespace: default
+  labels:
+    app: cloud-native-app
+data:
+  # Application configuration
+  app.name: "Cloud Native App"
+  app.version: "1.0.0"
+  app.environment: "production"
+
+  # Feature flags
+  app.features.new-ui: "true"
+  app.features.beta-features: "false"
+  app.features.maintenance-mode: "false"
+
+  # Database configuration (non-sensitive)
+  app.database.url: "jdbc:postgresql://postgres-service:5432/appdb"
+  app.database.username: "appuser"
+  app.database.pool-size: "20"
+
+  # API configuration
+  app.api.timeout: "30"
+
+  # Quarkus configuration
+  quarkus.application.name: "Cloud Native App"
+  quarkus.application.version: "1.0.0"
+  quarkus.http.port: "8080"
+  quarkus.http.host: "0.0.0.0"
+  quarkus.log.level: "INFO"
+  quarkus.log.console.enable: "true"
+
+  # Health checks
+  quarkus.smallrye-health.root-path: "/q/health"
+  quarkus.smallrye-health.liveness-path: "/live"
+  quarkus.smallrye-health.readiness-path: "/ready"
+
+  # Metrics
+  quarkus.micrometer.export.prometheus.enabled: "true"
+  quarkus.micrometer.export.prometheus.path: "/q/metrics"

@@ -1,0 +1,157 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloud-native-app
+  namespace: default
+  labels:
+    app: cloud-native-app
+    version: v1
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: cloud-native-app
+  template:
+    metadata:
+      labels:
+        app: cloud-native-app
+        version: v1
+    spec:
+      containers:
+      - name: cloud-native-app
+        image: cloud-native-app:1.0.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        
+        # Resource requests and limits
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "250m"
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+        
+        # Liveness probe - restart if unhealthy
+        livenessProbe:
+          httpGet:
+            path: /q/health/live
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+        
+        # Readiness probe - remove from load balancer if not ready
+        readinessProbe:
+          httpGet:
+            path: /q/health/ready
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+        
+        # Environment variables from ConfigMap
+        envFrom:
+        - configMapRef:
+            name: cloud-native-app-config
+
+        env:
+        # Kubernetes metadata
+        - name: kubernetes.namespace
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: kubernetes.pod.name
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: kubernetes.node.name
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+
+        # Direct env vars
+        - name: ENVIRONMENT
+          value: "production"
+        - name: QUARKUS_PROFILE
+          value: "prod"
+        - name: JAVA_OPTS
+          value: "-XX:+UseG1GC -XX:MaxGCPauseMillis=200"
+
+        # Secrets as environment variables
+        - name: app.database.password
+          valueFrom:
+            secretKeyRef:
+              name: cloud-native-app-secrets
+              key: app.database.password
+        - name: app.api.key
+          valueFrom:
+            secretKeyRef:
+              name: cloud-native-app-secrets
+              key: app.api.key
+        - name: app.api.secret
+          valueFrom:
+            secretKeyRef:
+              name: cloud-native-app-secrets
+              key: app.api.secret
+        
+        # Security context
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 1001
+          capabilities:
+            drop:
+            - ALL
+      
+      # Pod security context
+      securityContext:
+        fsGroup: 1001
+      
+      # Affinity rules
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - cloud-native-app
+              topologyKey: kubernetes.io/hostname
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloud-native-app
+  namespace: default
+  labels:
+    app: cloud-native-app
+spec:
+  type: LoadBalancer
+  selector:
+    app: cloud-native-app
+  ports:
+  - name: http
+    protocol: TCP
+    port: 80
+    targetPort: 8080
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 10800

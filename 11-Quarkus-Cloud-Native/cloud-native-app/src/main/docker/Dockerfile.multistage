@@ -1,0 +1,40 @@
+# Multi-stage Dockerfile for Quarkus Native Application
+# Build: docker build -f src/main/docker/Dockerfile.multistage -t cloud-native-app:latest .
+# Run: docker run -i --rm -p 8080:8080 cloud-native-app:latest
+
+## Stage 1: Build Stage
+FROM quay.io/quarkus/ubi-quarkus-mandrel-builder-image:jdk-21 AS build
+
+# Copy Maven wrapper
+COPY --chown=quarkus:quarkus mvnw /code/mvnw
+COPY --chown=quarkus:quarkus .mvn /code/.mvn
+
+# Copy POM
+COPY --chown=quarkus:quarkus pom.xml /code/
+
+# Copy source code
+COPY --chown=quarkus:quarkus src /code/src
+
+# Set working directory
+USER quarkus
+WORKDIR /code
+
+# Build native executable
+RUN ./mvnw package -Dnative -DskipTests
+
+## Stage 2: Runtime Stage
+FROM quay.io/quarkus/quarkus-micro-image:2.0
+
+WORKDIR /work/
+
+# Copy native executable from build stage
+COPY --from=build --chown=1001 /code/target/*-runner /work/application
+
+# Expose port
+EXPOSE 8080
+
+# Run as non-root user
+USER 1001
+
+# Start application
+ENTRYPOINT ["./application", "-Dquarkus.http.host=0.0.0.0"]

@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvnw.cmd clean test:*)",
+      "Bash(mvn wrapper:wrapper:*)",
+      "Bash(./mvnw clean:*)",
+      "Bash(mvn clean test:*)",
+      "Bash(openssl genrsa:*)",
+      "Bash(mvn test:*)",
+      "Bash(mvn -N wrapper:wrapper:*)",
+      "Bash(mvn dependency:purge-local-repository:*)",
+      "Bash(mvn clean compile test-compile:*)",
+      "Bash(done)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

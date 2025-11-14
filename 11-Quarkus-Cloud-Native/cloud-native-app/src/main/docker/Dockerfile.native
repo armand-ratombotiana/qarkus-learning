@@ -1,0 +1,19 @@
+# Native Dockerfile for Quarkus Application
+# Build: docker build -f src/main/docker/Dockerfile.native -t cloud-native-app:native .
+# Run: docker run -i --rm -p 8080:8080 cloud-native-app:native
+
+FROM quay.io/quarkus/quarkus-micro-image:2.0
+
+WORKDIR /work/
+
+# Copy native executable
+COPY --chown=1001 target/*-runner /work/application
+
+# Expose port
+EXPOSE 8080
+
+# Run as non-root user
+USER 1001
+
+# Start application
+ENTRYPOINT ["./application", "-Dquarkus.http.host=0.0.0.0"]

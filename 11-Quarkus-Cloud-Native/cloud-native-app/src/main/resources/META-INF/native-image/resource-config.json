@@ -1,0 +1,30 @@
+{
+  "resources": {
+    "includes": [
+      {
+        "pattern": ".*\\.properties$"
+      },
+      {
+        "pattern": ".*\\.yaml$"
+      },
+      {
+        "pattern": ".*\\.yml$"
+      },
+      {
+        "pattern": ".*\\.json$"
+      },
+      {
+        "pattern": "META-INF/.*"
+      },
+      {
+        "pattern": "application\\.properties"
+      }
+    ],
+    "excludes": []
+  },
+  "bundles": [
+    {
+      "name": "messages"
+    }
+  ]
+}
